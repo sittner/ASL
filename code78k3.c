@@ -1239,12 +1239,12 @@ static void DecodeALU(Word Props)
         switch (DecodeAdr(&ArgStr[2], MModShort | MModImm, &SrcAdrResult))
         {
           case ModShort:
-            BAsmCode[CodeLen++] = OpSize ? (0x30 | Code16) : (0x78 | Code8);
+            BAsmCode[CodeLen++] = (OpSize == 1) ? (0x30 | Code16) : (0x78 | Code8);
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[0];
             BAsmCode[CodeLen++] = DestAdrResult.Vals[0];
             break;
           case ModImm:
-            BAsmCode[CodeLen++] = OpSize ? (0x00 | Code16) : (0x68 | Code8);
+            BAsmCode[CodeLen++] = (OpSize == 1) ? (0x00 | Code16) : (0x68 | Code8);
             BAsmCode[CodeLen++] = DestAdrResult.Vals[0];
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[0];
             if (OpSize)
@@ -1262,7 +1262,7 @@ static void DecodeALU(Word Props)
         {
           case ModImm:
             BAsmCode[CodeLen++] = 0x01;
-            BAsmCode[CodeLen++] = OpSize ? (0x00 | Code16) : (0x68 | Code8);
+            BAsmCode[CodeLen++] = (OpSize == 1) ? (0x00 | Code16) : (0x68 | Code8);
             BAsmCode[CodeLen++] = DestAdrResult.Vals[0];
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[0];
             if (OpSize)
