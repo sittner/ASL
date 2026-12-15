@@ -704,6 +704,24 @@ static void DecodeFixed(Word Index)
     BAsmCode[CodeLen++] = Lo(Index);
 }
 
+/* MOVW rp1,!addr16 (09 80+Q lo hi) and MOVW !addr16,rp1 (09 90+Q lo hi) are additions of the uPD78312A / 78310A
+   (NEC IEU-1265D, Table 1-2: "16-bit data transfer instructions between memory and register pair: uPD78312A Yes,
+   uPD78312 No"). Cpu 78310 is the plain uPD78310 / 78312: refuse the forms with a message of their own. */
+static void ErrorA16(const tStrComp *pArg)
+{
+  char Add[11];
+
+  if (FindAndTakeExpectError(ErrNum_AddrModeNotSupported))
+    return;
+  if (NumericErrors)
+    as_snprintf(Add, sizeof(Add), " #%d", (int)ErrNum_AddrModeNotSupported);
+  else
+    *Add = '\0';
+  WrErrorString("MOVW rp,!addr16 / !addr16,rp (09 8x / 09 9x) is uPD78312A-only (NEC IEU-1265D Table 1-2);"
+                " the uPD78312 has MOVW AX,saddrp / saddrp,AX only, else byte moves",
+                Add, False, False, NULL, &pArg->Pos);
+}
+
 static void DecodeMOV(Word Is16)
 {
   if (Is16)
@@ -714,7 +732,8 @@ static void DecodeMOV(Word Is16)
     tAdrResult DestAdrResult;
 
     switch (DecodeAdr(&ArgStr[1], MModReg16 | MModSP | MModShort | MModSFR
-                    | (Is16 ? 0 : (MModReg8 | MModSTBC | MModWDM | MModAbs | MModShortIndir | MModMem)), &DestAdrResult))
+                    | MModAbs
+                    | (Is16 ? 0 : (MModReg8 | MModSTBC | MModWDM | MModShortIndir | MModMem)), &DestAdrResult))
     {
       case ModReg8:
       {
@@ -806,7 +825,7 @@ static void DecodeMOV(Word Is16)
       {
         tAdrResult SrcAdrResult;
 
-        switch (DecodeAdr(&ArgStr[2], MModReg16 | MModImm | ((DestAdrResult.Val == AccReg16()) ? (MModShort | MModSFR | MModSP) : 0), &SrcAdrResult))
+        switch (DecodeAdr(&ArgStr[2], MModReg16 | MModImm | MModAbs | ((DestAdrResult.Val == AccReg16()) ? (MModShort | MModSFR | MModSP) : 0), &SrcAdrResult))
         {
           case ModReg16:
             BAsmCode[CodeLen++] = 0x24;
@@ -816,6 +835,9 @@ static void DecodeMOV(Word Is16)
             BAsmCode[CodeLen++] = 0x60 | Rp1Code(DestAdrResult.Val);
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[0];
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[1];
+            break;
+          case ModAbs: /* MOVW rp1,!addr16 (09 80+Q): uPD78312A / 78310A only */
+            ErrorA16(&ArgStr[2]);
             break;
           case ModShort:
             BAsmCode[CodeLen++] = 0x1c;
@@ -954,7 +976,7 @@ static void DecodeMOV(Word Is16)
       {
         tAdrResult SrcAdrResult;
 
-        switch (DecodeAdr(&ArgStr[2], MModReg8, &SrcAdrResult))
+        switch (DecodeAdr(&ArgStr[2], Is16 ? MModReg16 : MModReg8, &SrcAdrResult))
         {
           case ModReg8:
             if (SrcAdrResult.Val != AccReg8()) WrError(ErrNum_InvAddrMode);
@@ -965,6 +987,9 @@ static void DecodeMOV(Word Is16)
               BAsmCode[CodeLen++] = DestAdrResult.Vals[0];
               BAsmCode[CodeLen++] = DestAdrResult.Vals[1];
             }
+            break;
+          case ModReg16: /* MOVW !addr16,rp1 (09 90+Q): uPD78312A / 78310A only */
+            ErrorA16(&ArgStr[1]);
             break;
         }
         break;
