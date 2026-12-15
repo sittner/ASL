@@ -992,15 +992,17 @@ static void DecodeXCH(Word Is16)
               BAsmCode[CodeLen++] = 0xd8 | SrcAdrResult.Val;
             else if ((SrcAdrResult.Val == AccReg8()) && (DestAdrResult.Val < 8))
               BAsmCode[CodeLen++] = 0xd8 | DestAdrResult.Val;
-            else if (DestAdrResult.Val < 8)
-            {
-              BAsmCode[CodeLen++] = 0x25;
-              BAsmCode[CodeLen++] = 0x00 | (SrcAdrResult.Val << 4) | DestAdrResult.Val;
-            }
+            /* XCH r,r1 is 25, r << 4 | r1: the first operand in the high nibble. Only if the
+               second one is R8..R15 (no r1), the two are swapped, which the exchange allows. */
             else if (SrcAdrResult.Val < 8)
             {
               BAsmCode[CodeLen++] = 0x25;
               BAsmCode[CodeLen++] = 0x00 | (DestAdrResult.Val << 4) | SrcAdrResult.Val;
+            }
+            else if (DestAdrResult.Val < 8)
+            {
+              BAsmCode[CodeLen++] = 0x25;
+              BAsmCode[CodeLen++] = 0x00 | (SrcAdrResult.Val << 4) | DestAdrResult.Val;
             }
             else
               WrError(ErrNum_InvRegPair);
