@@ -1938,8 +1938,8 @@ static void InitFields(void)
   AddInstTable(InstTable, "SHRW",  0xcc80, DecodeShift);
   AddInstTable(InstTable, "SHLW",  0xcc81, DecodeShift);
 
-  AddInstTable(InstTable, "ROL4",  0x88, DecodeROLROR4);
-  AddInstTable(InstTable, "ROR4",  0x98, DecodeROLROR4);
+  AddInstTable(InstTable, "ROR4",  0x88, DecodeROLROR4);
+  AddInstTable(InstTable, "ROL4",  0x98, DecodeROLROR4);
   AddFixed("ADJ4", 0x0004);
 
   AddInstTable(InstTable, "MOV1", 0, DecodeMOV1);
