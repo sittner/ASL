@@ -1684,7 +1684,7 @@ static void DecodeBR(Word Code)
         if (AdrResult.ForceRel && !DistOK) WrError(ErrNum_JmpDistTooBig);
         else if (AdrResult.ForceLong || !DistOK)
         {
-          BAsmCode[CodeLen++] = 0x14;
+          BAsmCode[CodeLen++] = 0x2c;  /* BR !addr16; 0x14 is BR $addr16 */
           BAsmCode[CodeLen++] = AdrResult.Vals[0];
           BAsmCode[CodeLen++] = AdrResult.Vals[1];
         }
