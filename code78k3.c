@@ -70,6 +70,9 @@ typedef struct
   Byte Vals[3];
   tSymbolFlags ValSymFlags;
   Boolean ForceLong, ForceRel;
+  /* 8-bit register written by its number (R1) instead of its function name (A): the function names follow RSS at run
+     time, the numbers do not, so "MOV R1,R0" is the general form 24 10 and not the accumulator form D0 ("MOV A,R0"). */
+  Boolean RegByNumber;
   int Cnt;
 } tAdrResult;
 
@@ -251,6 +254,7 @@ static ShortInt DecodeAdr(const tStrComp *pArg, Word Mask, tAdrResult *pResult)
   pResult->Cnt = 0;
   pResult->ForceLong =
   pResult->ForceRel = False;
+  pResult->RegByNumber = False;
 
   /* immediate ? */
 
@@ -287,6 +291,7 @@ static ShortInt DecodeAdr(const tStrComp *pArg, Word Mask, tAdrResult *pResult)
 
   if ((pResult->Val = DecodeReg8(pArg->str.p_str)) >= 0)
   {
+    pResult->RegByNumber = (as_toupper(pArg->str.p_str[0]) == 'R') && isdigit(pArg->str.p_str[1]);
     pResult->Mode = ModReg8;
     SetOpSize(0);
     goto AdrFound;
@@ -727,7 +732,7 @@ static void DecodeMOV(Word Is16)
             break;
           case ModReg8:
             if (SrcAdrResult.Val >= 8) WrError(ErrNum_InvAddrMode);
-            else if (DestAdrResult.Val == AccReg8())
+            else if ((DestAdrResult.Val == AccReg8()) && !DestAdrResult.RegByNumber)
               BAsmCode[CodeLen++] = 0xd0 | SrcAdrResult.Val;
             else
             {
@@ -1004,9 +1009,9 @@ static void DecodeXCH(Word Is16)
         switch (DecodeAdr(&ArgStr[2], MModReg8 | ((DestAdrResult.Val == AccReg8()) ? (MModMem | MModShort | MModShortIndir | MModSFR) : 0), &SrcAdrResult))
         {
           case ModReg8:
-            if ((DestAdrResult.Val == AccReg8()) && (SrcAdrResult.Val < 8))
+            if ((DestAdrResult.Val == AccReg8()) && !DestAdrResult.RegByNumber && (SrcAdrResult.Val < 8))
               BAsmCode[CodeLen++] = 0xd8 | SrcAdrResult.Val;
-            else if ((SrcAdrResult.Val == AccReg8()) && (DestAdrResult.Val < 8))
+            else if ((SrcAdrResult.Val == AccReg8()) && !SrcAdrResult.RegByNumber && (DestAdrResult.Val < 8))
               BAsmCode[CodeLen++] = 0xd8 | DestAdrResult.Val;
             /* XCH r,r1 is 25, r << 4 | r1: the first operand in the high nibble. Only if the
                second one is R8..R15 (no r1), the two are swapped, which the exchange allows. */
