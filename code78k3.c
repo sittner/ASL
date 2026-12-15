@@ -1218,7 +1218,7 @@ static void DecodeALU(Word Props)
             break;
           case ModSFR:
             BAsmCode[CodeLen++] = 0x01;
-            BAsmCode[CodeLen++] = 0x1d | Code16;
+            BAsmCode[CodeLen++] = 0x10 | Code16;     /* 01 1D (ADDW), 1E (SUBW), 1F (CMPW), as AX,saddrp */
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[0];
             break;
           case ModImm:
