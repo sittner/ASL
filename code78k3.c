@@ -1923,6 +1923,7 @@ static void InitFields(void)
 
   AddInstTable(InstTable, "MULU",  0x0020, DecodeMULDIV);
   AddInstTable(InstTable, "DIVU",  0x00e1, DecodeMULDIV);
+  AddInstTable(InstTable, "DIVUW", 0x00e1, DecodeMULDIV); /* NEC's mnemonic for the same instruction (05 18+r1) */
   AddInstTable(InstTable, "MULUW", 0x8020, DecodeMULDIV);
   AddInstTable(InstTable, "DIVUX", 0x80e1, DecodeMULDIV);
 
