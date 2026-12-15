@@ -1224,6 +1224,7 @@ static void DecodeALU(Word Props)
           case ModImm:
             BAsmCode[CodeLen++] = 0x20 | Code16;
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[0];
+            BAsmCode[CodeLen++] = SrcAdrResult.Vals[1];
             break;
         }
         break;
