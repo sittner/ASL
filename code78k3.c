@@ -294,6 +294,14 @@ static ShortInt DecodeAdr(const tStrComp *pArg, Word Mask, tAdrResult *pResult)
 
   if (!as_strcasecmp(pArg->str.p_str, "STBC"))
   {
+    /* only MOV STBC,#byte is the special instruction; elsewhere (MOV A,STBC) the name
+       is the SFR FF44H in the sfr form */
+    if (!(Mask & (1 << ModSTBC)) && (Mask & MModSFR))
+    {
+      pResult->Mode = ModSFR; pResult->Cnt = 1; pResult->Vals[0] = 0x44;
+      SetOpSize(0);
+      goto AdrFound;
+    }
     pResult->Mode = ModSTBC;
     SetOpSize(0);
     goto AdrFound;
@@ -301,6 +309,14 @@ static ShortInt DecodeAdr(const tStrComp *pArg, Word Mask, tAdrResult *pResult)
 
   if (!as_strcasecmp(pArg->str.p_str, "WDM"))
   {
+    /* only MOV WDM,#byte is the special instruction; elsewhere (MOV A,WDM) the name
+       is the SFR FF42H in the sfr form */
+    if (!(Mask & (1 << ModWDM)) && (Mask & MModSFR))
+    {
+      pResult->Mode = ModSFR; pResult->Cnt = 1; pResult->Vals[0] = 0x42;
+      SetOpSize(0);
+      goto AdrFound;
+    }
     pResult->Mode = ModWDM;
     SetOpSize(0);
     goto AdrFound;
