@@ -1,4 +1,23 @@
-2026-11-07  [1.42 Bld 316]
+2026-11-30 [1.42 Bld 318]
+
+- Bugfix      : Correct a couple of spelling and formatting errors
+                in manual pages (Contribution by Moshe Piekarski).
+- Bugfix      : Nameless symbols within a macro body may only resolve
+                to nameless symbols in same body
+- Addition    : Add -dateformat and -timeformat command line options.
+
+2026-11-23 [1.42 Bld 317]
+
+- Bugfix      : Detect & report invalid multi-character instruction
+                attribute on 68K.
+- Addition    : Allow C-style hex constants while no explicit target
+                is set.
+- Change      : IF statement arguments that cannot be evaluated are
+                now assumed to be false instead of true.
+- Bugfix      : Nameless symbols used inside macros no longer interfere
+                with nameless symbols used outside macros.
+
+2026-11-07 [1.42 Bld 316]
 
 - Addition    : Add -w[no-]e-register-128 command line switch to
                 enable or disable warnings about possible accidental
