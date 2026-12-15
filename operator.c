@@ -169,7 +169,8 @@ static void shift_left_core(TempResult *p_dest, const TempResult *p_src, LargeWo
 static void shift_right_core(TempResult *p_dest, const TempResult *p_src, LargeWord shift)
 {
   as_tempres_set_int(p_dest, p_src->Contents.Int.Value >> shift);
-  if (shift < (int)(sizeof(LargeWord) * 8))
+  /* not for a shift by 0: MASK() would then shift a 1 by the full word size, which is undefined */
+  if ((shift > 0) && (shift < (int)(sizeof(LargeWord) * 8)))
   {
     LargeWord Mask = MASK((sizeof(LargeWord) * 8) - shift);
 
