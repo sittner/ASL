@@ -100,6 +100,15 @@ static Byte AccReg16(void)
   return Reg_RSS ? 2 : 0;
 }
 
+/* Operand type 'rp1' (bits Q2..Q0) is not the register pair's number. NEC's table is
+   000=RP0 001=RP4 010=RP1 011=RP5 100=RP2 101=RP6 110=RP3 111=RP7.
+   Types 'rp' (P2..P0) and 'rp2' use the plain number. */
+
+static Byte Rp1Code(Byte Reg)
+{
+  return ((Reg & 3) << 1) | ((Reg >> 2) & 1);
+}
+
 static Boolean SetOpSize(ShortInt NewSize)
 {
   if (OpSize < 0)
@@ -780,10 +789,10 @@ static void DecodeMOV(Word Is16)
         {
           case ModReg16:
             BAsmCode[CodeLen++] = 0x24;
-            BAsmCode[CodeLen++] = 0x08 | (DestAdrResult.Val << 5) | SrcAdrResult.Val;
+            BAsmCode[CodeLen++] = 0x08 | (DestAdrResult.Val << 5) | Rp1Code(SrcAdrResult.Val);
             break;
           case ModImm:
-            BAsmCode[CodeLen++] = 0x60 | DestAdrResult.Val;
+            BAsmCode[CodeLen++] = 0x60 | Rp1Code(DestAdrResult.Val);
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[0];
             BAsmCode[CodeLen++] = SrcAdrResult.Vals[1];
             break;
@@ -1026,7 +1035,7 @@ static void DecodeXCH(Word Is16)
         {
           case ModReg16:
             BAsmCode[CodeLen++] = 0x25;
-            BAsmCode[CodeLen++] = 0x08 | (DestAdrResult.Val << 5) | SrcAdrResult.Val;
+            BAsmCode[CodeLen++] = 0x08 | (DestAdrResult.Val << 5) | Rp1Code(SrcAdrResult.Val);
             break;
           case ModShort:
             BAsmCode[CodeLen++] = 0x1b;
@@ -1201,7 +1210,7 @@ static void DecodeALU(Word Props)
         {
           case ModReg16:
             BAsmCode[CodeLen++] = 0x88 | Code16Reg;
-            BAsmCode[CodeLen++] = 0x08 | (DestAdrResult.Val  << 5) | SrcAdrResult.Val;
+            BAsmCode[CodeLen++] = 0x08 | (DestAdrResult.Val  << 5) | Rp1Code(SrcAdrResult.Val);
             break;
           case ModShort:
             BAsmCode[CodeLen++] = 0x10 | Code16;
@@ -1302,7 +1311,7 @@ static void DecodeMULDIV(Word Props)
         break;
       case ModReg16:
         BAsmCode[CodeLen++] = 0x05;
-        BAsmCode[CodeLen++] = 0x08 | (Props & 0xf0) | AdrResult.Val;
+        BAsmCode[CodeLen++] = 0x08 | (Props & 0xf0) | Rp1Code(AdrResult.Val);
         break;
     }
   }
@@ -1375,7 +1384,7 @@ static void DecodeShift(Word Props)
       break;
     case ModReg16:
       BAsmCode[CodeLen++] = 0x30 | (Props & 1);
-      BAsmCode[CodeLen++] = ((Props & 0xf00) >> 4) | AdrResult.Val | (Shift << 3);
+      BAsmCode[CodeLen++] = ((Props & 0xf00) >> 4) | Rp1Code(AdrResult.Val) | (Shift << 3);
       break;
   }
 }
@@ -1389,7 +1398,7 @@ static void DecodeROLROR4(Word Code)
   else
   {
     BAsmCode[CodeLen++] = 0x05;
-    BAsmCode[CodeLen++] = Code | Reg;
+    BAsmCode[CodeLen++] = Code | Rp1Code(Reg);
   }
 }
 
@@ -1517,7 +1526,7 @@ static void DecodeCALL(Word Code)
   else if ((Reg = DecodeIndReg16(ArgStr[1].str.p_str)) >= 0)
   {
     BAsmCode[CodeLen++] = 0x05;
-    BAsmCode[CodeLen++] = 0x78 | Reg;
+    BAsmCode[CodeLen++] = 0x78 | Rp1Code(Reg);
   }
   else
   {
@@ -1532,7 +1541,7 @@ static void DecodeCALL(Word Code)
         break;
       case ModReg16:
         BAsmCode[CodeLen++] = 0x05;
-        BAsmCode[CodeLen++] = 0x58 | AdrResult.Val;
+        BAsmCode[CodeLen++] = 0x58 | Rp1Code(AdrResult.Val);
         break;
     }
   }
@@ -1663,7 +1672,7 @@ static void DecodeBR(Word Code)
   else if ((Reg = DecodeIndReg16(ArgStr[1].str.p_str)) >= 0)
   {
     BAsmCode[CodeLen++] = 0x05;
-    BAsmCode[CodeLen++] = 0x68 | Reg;
+    BAsmCode[CodeLen++] = 0x68 | Rp1Code(Reg);
   }
   else
   {
@@ -1673,7 +1682,7 @@ static void DecodeBR(Word Code)
     {
       case ModReg16:
         BAsmCode[CodeLen++] = 0x05;
-        BAsmCode[CodeLen++] = 0x48 | AdrResult.Val;
+        BAsmCode[CodeLen++] = 0x48 | Rp1Code(AdrResult.Val);
         break;
       case ModAbs:
       {
