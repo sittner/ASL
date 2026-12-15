@@ -116,6 +116,36 @@ ADIC		equ	0ffe0h		; interrupt control register A/D converter interrupt
 ADMS		equ	0ffe1h		; macro service control register A/D converter interrupt
 TBIC		equ	0ffe2h		; interrupt control register time base counter
 
+; NEC's names of the external interrupt control registers (uPD78312A user's manual: EXIC0-2, EXMS0-2; EIC / EMS above
+; are not NEC's names and stay only for existing sources)
+EXIC0		equ	0ffc8h		; interrupt control register external interrupt 0
+EXMS0		equ	0ffc9h		; macro service control register external interrupt 0
+EXIC1		equ	0ffcah		; interrupt control register external interrupt 1
+EXMS1		equ	0ffcbh		; macro service control register external interrupt 1
+EXIC2		equ	0ffcch		; interrupt control register external interrupt 2
+EXMS2		equ	0ffcdh		; macro service control register external interrupt 2
+
+; 16-bit registers by NEC's word names (the address of the low byte), for the word instructions (MOVW MD0,#word ...)
+CR00		equ	0ff08h		; up/down counter unit 0, capture register 0
+CR01		equ	0ff0ah		; up/down counter unit 0, capture register 1
+CR10		equ	0ff0ch		; up/down counter unit 1, capture register 0
+CR11		equ	0ff0eh		; up/down counter unit 1, capture register 1
+CPT0		equ	0ff10h		; capture/PWM unit, capture latch 0
+CPT1		equ	0ff12h		; capture/PWM unit, capture latch 1
+PWM0		equ	0ff14h		; capture/PWM unit 0, PWM register
+PWM1		equ	0ff16h		; capture/PWM unit 1, PWM register
+UDC0		equ	0ff1ch		; up/down counter unit 0, up/down counter register
+UDC1		equ	0ff1eh		; up/down counter unit 1, up/down counter register
+TM0		equ	0ff88h		; timer unit 0, timer register
+MD0		equ	0ff8ah		; timer unit 0, modulo register
+TM1		equ	0ff8ch		; timer unit 1, timer register
+MD1		equ	0ff8eh		; timer unit 1, modulo register
+
+; real-time output port buffers (uPD78312A user's manual 3-15) and the PSW's user flag (manual figure 3-3: PSWL bit 3)
+P0L		equ	0ff3ah		; port 0 buffer register, low 4 bits
+P0H		equ	0ff3bh		; port 0 buffer register, high 4 bits
+UF		bit	PSWL.3		; user flag
+
 SPL		equ	0fffch		; stack pointer, low byte
 SPH		equ	0fffdh		; stack pointer, high byte
 
