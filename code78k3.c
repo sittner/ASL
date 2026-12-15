@@ -158,7 +158,7 @@ static ShortInt DecodeReg8(const char *pAsc)
         if (!as_strcasecmp(pAsc, Reg8Names[z]))
         {
           /* map to 8..11 resp. 10..15 */
-          Result = (z > 4) ? z + 6 : z + 8;
+          Result = (z >= 4) ? z + 6 : z + 8;
           break;
         }
     }
