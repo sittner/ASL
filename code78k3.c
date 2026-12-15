@@ -2079,6 +2079,20 @@ static void SwitchFrom_78K3(void)
   DeinitFields();
 }
 
+/* The 78K/3 addresses 64 KiB, but a set of ROMs can be larger than that: banks behind one window, or two images mapped
+   to the same CPU addresses. Such code is placed with ORG above FFFFH and PHASE. The load address may then go up to
+   SegLimits (1 MiB); what must stay within 64 KiB is the address the CPU sees, load address + phase. Without PHASE
+   this is the old check. */
+
+static Boolean ChkPC_78K3(LargeWord Addr)
+{
+  if (ActPC != SegCode)
+    return False;
+  if (Addr > SegLimits[SegCode])
+    return False;
+  return ((Addr + Phases[SegCode]) & ~((LargeWord)0xffff)) == 0;
+}
+
 static void SwitchTo_78K3(void)
 {
   static const as_assume_rec_t ASSUME78K3s[] =
@@ -2101,7 +2115,8 @@ static void SwitchTo_78K3(void)
 
   ValidSegs = 1 << SegCode;
   Grans[SegCode] = 1; ListGrans[SegCode] = 1; SegInits[SegCode] = 0;
-  SegLimits[SegCode] = 0xffff;
+  SegLimits[SegCode] = 0xfffff;
+  ChkPC = ChkPC_78K3;
 
   assume_set(ASSUME78K3s, as_array_size(ASSUME78K3s));
 
